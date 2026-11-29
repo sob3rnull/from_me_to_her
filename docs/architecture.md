@@ -1,6 +1,49 @@
+# Architecture
+
+Reviewed 29 November 2026 at `3e1b927881bd`.
+
+A public notebook frontend and a separate private-vault V1 demo with staged authentication, owner/reader permissions and recovery workflows.
+
+## Component and data flow
+
+```mermaid
+flowchart LR
+  P["Public notebook"] -. optional link .-> V["Vault frontend"]
+  V --> C["Same-origin proxy"] --> A["FastAPI"] --> D["SQLAlchemy database"]
+  A --> S["Session, CSRF and role checks"]
+```
+
+- [apps/public-web](../apps/public-web) — Public static notebook.
+- [apps/vault-web](../apps/vault-web) — Private vault interface.
+- [apps/api/app/main.py](../apps/api/app/main.py) — Authenticated entry and account API.
+- [apps/api/app/security.py](../apps/api/app/security.py) — Authentication helpers.
+- [apps/api/migrations](../apps/api/migrations) — Database migrations.
+- [infrastructure/Caddyfile](../infrastructure/Caddyfile) — HTTPS reverse-proxy template.
+- [apps/api/tests](../apps/api/tests) — Security and account checks.
+
+## Runtime and dependencies
+
+Next.js, React, FastAPI, SQLAlchemy, Alembic, SQLite/PostgreSQL, Argon2, TOTP, Caddy, Playwright.
+
+Public and vault web workspaces are separate. API dependency and Python version requirements are in apps/api/pyproject.toml. Use the existing local-development and account-setup guides for demo enrollment; real account material remains outside Git.
+
+## Boundaries and limitations
+
+- Public notebook writing is delivered to visitors; a hidden entrance cannot protect bundled content.
+- Attachments, encrypted backup/restore and lifecycle automation remain future work according to docs/architecture.md.
+- Earlier README deployment and test statements refer to a previous revision and must remain dated.
+
+See [security](security.md) for trust boundaries and [design decisions](design-decisions.md) for trade-offs.
+
+---
+
+## Preserved detailed architecture reference
+
+The following earlier guide is retained for implementation detail. The reviewed snapshot above controls current status.
+
 # V1 architecture and implementation status
 
-The public notebook is a static Next.js export served on Vercel. Its page assembles the public writing from `apps/public-web/src/lib/writing.ts`. Treat this file as published content. [Live notebook](https://somewhere-to-put-it.vercel.app/).
+The public notebook is a static Next.js export served on Vercel. Its page assembles the public writing from `apps/public-web/src/lib/writing.ts`. Treat this file as published content. Live notebook (historical deployment; HTTP 503 during the 29 November 2026 audit, availability unverified).
 
 The footer prompt can open a vault URL sealed at build time. Anyone who already knows the URL can go directly to the vault. The vault authenticates each session and the API checks access to each entry.
 

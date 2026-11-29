@@ -1,197 +1,53 @@
-# from_me_to_her
+# from_me_to_her — Public notebook and private-vault demo
 
-## Project status Â· 19 November 2026
+A public notebook frontend and a separate private-vault V1 demo with staged authentication, owner/reader permissions and recovery workflows.
 
-The public notebook is live on Vercel. It includes notes, dreams, fragments and unfinished writing, with page turns, section tabs and a theme switch. [Open the notebook](https://somewhere-to-put-it.vercel.app/).
+**Status:** Prototype or proof of concept. Source reviewed on 29 November 2026 at `3e1b927881bd`. This status does not imply production readiness.
 
-The cover opens with a tap, and a progress line follows your place as you read. Keyboard arrows, section tabs and touch swipes navigate the pages. Reduced-motion mode turns pages immediately. On Vercel, the footer entrance is enabled only when an HTTPS vault destination is configured at build time.
+[Architecture](docs/architecture.md) · [Development log](docs/development-log.md) · [Design decisions](docs/design-decisions.md) · [Security](docs/security.md) · [Earlier project reference](docs/project-reference.md)
 
-The private vault is at the **working V1 demo** stage. The owner can edit drafts, share entries and track promises. The reader signs in through staged gates and sees shared entries. Enrollment, account recovery and an HTTPS rehearsal are implemented. Live private-vault hosting remains unverified.
+## What is implemented
 
-The next archive milestone is **private image attachments**, followed by encrypted backup and a tested restore. Keep private archive content and credentials outside Git. The public notebook's writing ships to every visitor.
+| Location | Responsibility |
+|---|---|
+| [apps/public-web](apps/public-web) | Public static notebook |
+| [apps/vault-web](apps/vault-web) | Private vault interface |
+| [apps/api/app/main.py](apps/api/app/main.py) | Authenticated entry and account API |
+| [apps/api/app/security.py](apps/api/app/security.py) | Authentication helpers |
+| [apps/api/migrations](apps/api/migrations) | Database migrations |
+| [infrastructure/Caddyfile](infrastructure/Caddyfile) | HTTPS reverse-proxy template |
+| [apps/api/tests](apps/api/tests) | Security and account checks |
 
-Reviewed `main` at `3368e67` (PR #12, notebook binding). The API, PostgreSQL and web checks passed for that revision. [GitHub Actions run](https://github.com/sob3rnull/from_me_to_her/actions/runs/44530130973)
+**Stack:** Next.js, React, FastAPI, SQLAlchemy, Alembic, SQLite/PostgreSQL, Argon2, TOTP, Caddy, Playwright.
 
-- [Run locally and test](docs/local-development.md)
-- [What to do next: step-by-step guide](docs/next-steps.md)
-- [Architecture and remaining work](docs/architecture.md)
-- [Account enrollment, recovery and HTTPS preparation](docs/account-setup.md)
-- [CSP, key rotation and HTTPS verification](docs/deployment-hardening.md)
-- [Security lab boundary](lab/README.md)
+## Setup and run
 
-The original project brief is preserved below.
+Commands below start in the repository root unless an explicit directory change is shown.
 
-## Project Memory Dump
+Public and vault web workspaces are separate. API dependency and Python version requirements are in apps/api/pyproject.toml. Use the existing local-development and account-setup guides for demo enrollment; real account material remains outside Git.
 
-DO NOT FORGET THIS PROJECT.
+```powershell
+npm.cmd ci
+npm.cmd run dev:public
+# See docs/local-development.md for the separate API and vault demo.
+```
 
-This is a personal web/security project consisting of:
+## Verification
 
-1. Public weird website
-2. Private cloud-hosted archive
-3. Staged authentication system
-4. Security laboratory
-5. Mobile/chat-based CMS
-6. Archive lifecycle + backup system
+API tests, PostgreSQL tests and Playwright flows exist. HTTPS/private hosting requires a separate environment. This audit does not verify a live private vault.
 
----
+Runtime tests were not rerun for this repository during the documentation audit. Commands and source paths were checked against the snapshot; environment-dependent behavior remains unverified.
 
-## CORE IDEA
+## Known limitations
 
-Public website â‰  private archive.
+- Public notebook writing is delivered to visitors; a hidden entrance cannot protect bundled content.
+- Attachments, encrypted backup/restore and lifecycle automation remain future work according to docs/architecture.md.
+- Earlier README deployment and test statements refer to a previous revision and must remain dated.
 
-The GitHub project contains:
-- application code
-- fake/demo data
-- security tests
-- documentation
+## Proposed next step
 
-The actual archive lives separately in private cloud storage
-and is NEVER committed to this repository.
+Verify backup and restore before adding real archive data or automated lifecycle actions.
 
----
+## License
 
-## ARCHIVE CATEGORIES
-
-- Letters
-- Memories
-- Promises
-- Achievements I Wanted to Share
-- Happy Moments
-- Sad Moments
-- Times I Missed You
-- Vacations I Wish We Had Together
-- I Really Want You Beside Me Right Now
-- Life Updates
-- Weird Dreams
-- I Thought About You Again
-- I Need To Move On
-
----
-
-## PROMISES
-
-Record promises made to her.
-
-Each entry:
-- Promise
-- Date made
-- Status
-- Context
-- Whether still intended
-- Notes
-
-Statuses:
-- KEPT
-- BROKEN
-- PARTIALLY KEPT
-- ONGOING
-- UNCERTAIN
-
----
-
-## AUTHENTICATION
-
-Gate 1:
-Weighted personalized questions.
-
-FAIL:
-Do not reveal Gate 2.
-
-PASS:
-Reveal Gate 2 server-side.
-
-Gate 2:
-- Anniversary
-- His full name
-
-Gate 3:
-2FA
-
-Only after all gates:
-Private archive access.
-
----
-
-## SECURITY LAB
-
-Use the project to practice:
-
-- IDOR
-- XSS
-- CSRF
-- SQL injection
-- Authentication bypass
-- Authorization escalation
-- Session attacks
-- Rate-limit bypass
-- File-upload attacks
-- 2FA replay
-- Lifecycle/kill-switch abuse
-- Backup integrity
-
-Every discovered vulnerability gets:
-- identifier
-- severity
-- reproduction
-- root cause
-- fix
-- regression test
-
----
-
-## IMPORTANT STUPIDITY
-
-zwe_vulnerability_1 = "myae"
-
-Do not remove this because it is funny.
-
----
-
-## ARCHIVE LIFECYCLE
-
-ACTIVE
-  â†“
-90-day keepalive
-  â†“
-No login
-  â†“
-Backup/export
-  â†“
-Verify backup
-  â†“
-Delete public archive
-  â†“
-Private copy remains
-  â†“
-Website survives
-
-NEVER delete the public archive before
-the private backup has been successfully
-verified.
-
----
-
-## DEVELOPMENT ORDER
-
-1. Evidence/data model
-2. Public website
-3. Authentication
-4. Private archive API
-5. Cloud storage
-6. Security testing
-7. Mobile CMS
-8. Keepalive
-9. Backup/deletion lifecycle
-10. Documentation
-
----
-
-## DO NOT BUILD THIS DURING FINALS
-
-Seriously.
-
-The README exists specifically so the
-idea can survive until exams are over.
-
-Go study.
+No project license file is present at the repository root in this snapshot. No new license has been selected; retain all existing third-party notices.
